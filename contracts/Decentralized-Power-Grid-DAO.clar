@@ -8,9 +8,13 @@
 (define-constant err-proposal-not-active (err u106))
 (define-constant err-already-voted (err u107))
 (define-constant err-voting-ended (err u108))
+(define-constant err-certificate-not-found (err u109))
+(define-constant err-invalid-energy-source (err u110))
+(define-constant err-certificate-already-retired (err u111))
 
 (define-fungible-token power-token)
 (define-fungible-token governance-token)
+(define-non-fungible-token energy-certificate uint)
 
 (define-map producers
     principal
@@ -68,12 +72,25 @@
     bool
 )
 
+(define-map energy-certificates
+    uint
+    {
+        producer: principal,
+        energy-amount: uint,
+        energy-source: (string-ascii 20),
+        production-date: uint,
+        is-retired: bool,
+        carbon-offset: uint,
+    }
+)
+
 (define-data-var next-trade-id uint u1)
 (define-data-var next-proposal-id uint u1)
 (define-data-var total-energy-produced uint u0)
 (define-data-var total-energy-consumed uint u0)
 (define-data-var dao-treasury uint u0)
 (define-data-var voting-duration uint u1440)
+(define-data-var next-certificate-id uint u1)
 
 (define-public (register-producer (capacity uint))
     (let ((caller tx-sender))
@@ -361,4 +378,100 @@
 
 (define-read-only (get-voting-power (account principal))
     (ft-get-balance governance-token account)
+)
+
+(define-public (mint-energy-certificate
+        (energy-amount uint)
+        (energy-source (string-ascii 20))
+        (carbon-offset uint)
+    )
+    (let (
+            (caller tx-sender)
+            (producer-data (unwrap! (map-get? producers caller) err-not-found))
+            (certificate-id (var-get next-certificate-id))
+        )
+        (asserts! (get is-active producer-data) err-unauthorized)
+        (asserts! (> energy-amount u0) err-invalid-amount)
+        (asserts! (> (len energy-source) u0) err-invalid-energy-source)
+        (asserts! (<= energy-amount (get energy-produced producer-data))
+            err-insufficient-balance
+        )
+
+        (try! (nft-mint? energy-certificate certificate-id caller))
+
+        (map-set energy-certificates certificate-id {
+            producer: caller,
+            energy-amount: energy-amount,
+            energy-source: energy-source,
+            production-date: stacks-block-height,
+            is-retired: false,
+            carbon-offset: carbon-offset,
+        })
+
+        (var-set next-certificate-id (+ certificate-id u1))
+        (ok certificate-id)
+    )
+)
+
+(define-public (transfer-energy-certificate
+        (certificate-id uint)
+        (recipient principal)
+    )
+    (let (
+            (caller tx-sender)
+            (certificate-data (unwrap! (map-get? energy-certificates certificate-id)
+                err-certificate-not-found
+            ))
+        )
+        (asserts! (not (get is-retired certificate-data))
+            err-certificate-already-retired
+        )
+        (try! (nft-transfer? energy-certificate certificate-id caller recipient))
+        (ok true)
+    )
+)
+
+(define-public (retire-energy-certificate (certificate-id uint))
+    (let (
+            (caller tx-sender)
+            (certificate-data (unwrap! (map-get? energy-certificates certificate-id)
+                err-certificate-not-found
+            ))
+            (certificate-owner (unwrap! (nft-get-owner? energy-certificate certificate-id)
+                err-certificate-not-found
+            ))
+        )
+        (asserts! (is-eq caller certificate-owner) err-unauthorized)
+        (asserts! (not (get is-retired certificate-data))
+            err-certificate-already-retired
+        )
+
+        (map-set energy-certificates certificate-id
+            (merge certificate-data { is-retired: true })
+        )
+        (ok true)
+    )
+)
+
+(define-read-only (get-energy-certificate (certificate-id uint))
+    (map-get? energy-certificates certificate-id)
+)
+
+(define-read-only (get-certificate-owner (certificate-id uint))
+    (nft-get-owner? energy-certificate certificate-id)
+)
+
+(define-read-only (verify-certificate-authenticity (certificate-id uint))
+    (match (map-get? energy-certificates certificate-id)
+        certificate-data (some {
+            is-valid: (and
+                (> (get energy-amount certificate-data) u0)
+                (> (len (get energy-source certificate-data)) u0)
+            ),
+            producer: (get producer certificate-data),
+            energy-source: (get energy-source certificate-data),
+            is-retired: (get is-retired certificate-data),
+        })
+        none
+    )
 )

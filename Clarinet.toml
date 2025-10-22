@@ -9,6 +9,10 @@ requirements = []
 path = 'contracts/Decentralized-Power-Grid-DAO.clar'
 clarity_version = 3
 epoch = 3.1
+[contracts.battery-storage]
+path = 'contracts/battery-storage.clar'
+clarity_version = 3
+epoch = 3.1
 [repl.analysis]
 passes = ['check_checker']
 

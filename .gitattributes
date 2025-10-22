@@ -1,3 +1,7 @@
-tests/** linguist-vendored
-vitest.config.js linguist-vendored
-* text=lf
+* text=auto eol=lf
+*.clar text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

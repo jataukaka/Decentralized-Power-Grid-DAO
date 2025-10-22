@@ -13,6 +13,10 @@ epoch = 3.1
 path = 'contracts/battery-storage.clar'
 clarity_version = 3
 epoch = 3.1
+[contracts.demand-response]
+path = 'contracts/demand-response.clar'
+clarity_version = 3
+epoch = 3.1
 [repl.analysis]
 passes = ['check_checker']
 

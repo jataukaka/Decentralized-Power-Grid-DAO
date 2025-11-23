@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Cl } from "@stacks/transactions";
 
 const accounts = simnet.getAccounts();
 const address1 = accounts.get("wallet_1")!;
@@ -13,7 +14,12 @@ describe("Battery Storage System", () => {
     const { result } = simnet.callPublicFn(
       "battery-storage",
       "register-battery",
-      [1000, 9500, 100, 9800], // capacity, efficiency, interval, health
+      [
+        Cl.uint(1000),
+        Cl.uint(9500),
+        Cl.uint(100),
+        Cl.uint(9800),
+      ],
       address1
     );
     // Test that battery registration works

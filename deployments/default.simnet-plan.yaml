@@ -62,16 +62,21 @@ plan:
         - emulated-contract-publish:
             contract-name: Decentralized-Power-Grid-DAO
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
-            path: "contracts\\Decentralized-Power-Grid-DAO.clar"
+            path: contracts/Decentralized-Power-Grid-DAO.clar
             clarity-version: 3
         - emulated-contract-publish:
             contract-name: battery-storage
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
-            path: "contracts\\battery-storage.clar"
+            path: contracts/battery-storage.clar
+            clarity-version: 3
+        - emulated-contract-publish:
+            contract-name: dao-params
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: contracts/dao-params.clar
             clarity-version: 3
         - emulated-contract-publish:
             contract-name: demand-response
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
-            path: "contracts\\demand-response.clar"
+            path: contracts/demand-response.clar
             clarity-version: 3
       epoch: "3.1"

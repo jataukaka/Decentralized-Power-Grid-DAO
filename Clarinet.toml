@@ -1,0 +1,35 @@
+[project]
+name = 'Decentralized-Power-Grid-DAO'
+description = ''
+authors = []
+telemetry = true
+cache_dir = '.\.cache'
+requirements = []
+[contracts.Decentralized-Power-Grid-DAO]
+path = 'contracts/Decentralized-Power-Grid-DAO.clar'
+clarity_version = 3
+epoch = 3.1
+[contracts.battery-storage]
+path = 'contracts/battery-storage.clar'
+clarity_version = 3
+epoch = 3.1
+[contracts.demand-response]
+path = 'contracts/demand-response.clar'
+clarity_version = 3
+epoch = 3.1
+[contracts.dao-params]
+path = 'contracts/dao-params.clar'
+clarity_version = 3
+epoch = 3.1
+[repl.analysis]
+passes = ['check_checker']
+
+[repl.analysis.check_checker]
+strict = false
+trusted_sender = false
+trusted_caller = false
+callee_filter = false
+
+[repl.remote_data]
+enabled = false
+api_url = 'https://api.hiro.so'
